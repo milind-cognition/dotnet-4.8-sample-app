@@ -1,26 +1,23 @@
-﻿using System;
-using System.Diagnostics;
-using System.Drawing.Printing;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
+using System;
 using System.Threading.Tasks;
-using System.Web;
-using System.Web.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
-
-namespace DescopeSampleApp.Controllers {
-    public class SampleController : ApiController
+namespace DescopeSampleApp.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class SampleController : ControllerBase
     {
-        public async Task<IHttpActionResult> Get()
+        [HttpGet]
+        public async Task<IActionResult> Get()
         {
-            var authorizationHeader = Request.Headers.Authorization;
-            if (authorizationHeader != null && authorizationHeader.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase))
+            var authorizationHeader = Request.Headers["Authorization"].ToString();
+            if (!string.IsNullOrEmpty(authorizationHeader) && authorizationHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
             {
-                var sessionToken = authorizationHeader.Parameter;
+                var sessionToken = authorizationHeader.Substring("Bearer ".Length).Trim();
                 if (!string.IsNullOrEmpty(sessionToken))
-                { 
+                {
                     // Validate the session token
                     var tokenValidator = new TokenValidator("P2dI0leWLEC45BDmfxeOCSSOWiCt");
                     try
